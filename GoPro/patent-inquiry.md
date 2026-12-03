@@ -13,9 +13,7 @@ patched one as the default (`-DLIBRAW_ENABLE_GPR=ON`,
 Background: `LICENSING.md`, section 3.
 
 **Scope of the question:** the LibRaw fork only, as an open-source project.
-Keep any downstream product out of the letter. Note that the fork's public
-documentation (`README.md`, `BINARIES.md`, `LICENSING.md`) currently names the
-application it is built for; decide before sending whether that should stay.
+Keep any downstream product out of the letter.
 
 ## Where to send it
 
