@@ -53,10 +53,12 @@ int LibRaw::get_decoder_info(libraw_decoder_info_t *d_info)
     d_info->decoder_flags = LIBRAW_DECODER_UNSUPPORTED_FORMAT;
 #endif
   }
-  else if (load_raw == &LibRaw::jxl_dng_load_raw_placeholder)
+  else if (load_raw == &LibRaw::jxl_dng_load_raw)
   {
-    d_info->decoder_name = "jxl_dng_load_raw_placeholder()";
-#ifndef USE_DNGSDK
+    d_info->decoder_name = "jxl_dng_load_raw()";
+#if defined(USE_JXL)
+    d_info->decoder_flags = LIBRAW_DECODER_HASCURVE | LIBRAW_DECODER_ADOBECOPYPIXEL;
+#elif !defined(USE_DNGSDK)
     d_info->decoder_flags = LIBRAW_DECODER_UNSUPPORTED_FORMAT;
 #endif
   }

@@ -11,6 +11,25 @@ is the authoritative description of how that `raw.dll` / `libraw.dylib` / `libra
 produced, which symbols the host application requires, what each `LIBRAW_ENABLE_*` switch costs in
 supported formats, and the procedure for the next upstream sync.
 
+## Formats this fork adds
+
+Found by running the raw.pixls.us corpus (2020 files) through the fork; see the commit
+messages for how each layout was established.
+
+- **DNG with JPEG XL compression** (DNG 1.7; Samsung Expert RAW): through libjxl,
+  `LIBRAW_ENABLE_JXL` (ON), without the Adobe DNG SDK.
+- **ARRIRAW** `.ari` (header version 3).
+- **Headerless dumps**: Canon PowerShot G7 X and IXY 220F (CHDK), Paralenz Dive Camera,
+  SJCAM SJ6 LEGEND full frame, Xiro Xplorer V, ImBack ImB35mm.
+- **Raspberry Pi** `.raw`: `LIBRAW_ENABLE_6BY9RPI` is now ON by default.
+- **Sony lossless ARW**: tile-parallel decoding (upstream PR #886, carried as a cherry-pick).
+
+GoPro GPR (VC-5) decoding is kept on the branch `claude/optimistic-darwin-fc9qdk` and is not part
+of `master`: GoPro holds patents on this kind of compression, and whether a decoder
+derived from GoPro's Apache-2.0 code is licensed for them is not settled.
+
+Licences and provenance of everything in this fork: [LICENSING.md](LICENSING.md).
+
 ## Latest Upstream Sync (November 2026)
 
 Merged up to upstream `master` at **70513b5** (PR #893, public snapshot 202611), 42 commits

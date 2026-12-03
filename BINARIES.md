@@ -175,6 +175,7 @@ cmake -S . -B build \
   -DLIBRAW_ENABLE_OPENMP=ON \
   -DLIBRAW_ENABLE_ZLIB=ON \
   -DLIBRAW_ENABLE_JPEG=ON \
+  -DLIBRAW_ENABLE_JXL=ON \
   -DLIBRAW_ENABLE_LCMS2=ON \
   -DLIBRAW_ENABLE_X3FTOOLS=ON \
   -DBUILD_TESTS=ON
@@ -250,13 +251,16 @@ cmake -S . -B build-win64 -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
   -DBUILD_SAMPLES=ON -DBUILD_TESTS=ON \
   -DCMAKE_PREFIX_PATH="$PWD/deps-win64" \
-  -DLIBRAW_ENABLE_ZLIB=ON -DLIBRAW_ENABLE_JPEG=ON \
+  -DLIBRAW_ENABLE_ZLIB=ON -DLIBRAW_ENABLE_JPEG=ON -DLIBRAW_ENABLE_JXL=ON \
   -DLIBRAW_ENABLE_LCMS2=OFF -DLIBRAW_ENABLE_JASPER=OFF
 cmake --build build-win64 -j"$(nproc)"
 ```
 
-Output: `build-win64/bin/raw.dll`, plus `deps-win64/bin/zlib1.dll` and
-`deps-win64/bin/jpeg62.dll`. How it differs from the MSVC build:
+Output: `build-win64/bin/raw.dll`, plus `deps-win64/bin/zlib1.dll`,
+`deps-win64/bin/jpeg62.dll` and, for JPEG XL DNG, `libjxl.dll`,
+`libjxl_threads.dll`, `libjxl_cms.dll` and the three `libbrotli*.dll`. The
+libjxl DLLs keep MinGW's `lib` prefix (`cmake/mingw-dll-names.cmake` renames
+only zlib and libjpeg-turbo), and `raw.dll` imports them under those names. How it differs from the MSVC build:
 
 - **Names.** MinGW would produce `libraw.dll`, `libzlib1.dll` and
   `libjpeg-62.dll`. `CMakeLists.txt` drops the `lib` prefix from `raw`, and
@@ -300,6 +304,7 @@ benefits from; it removes files the host application can open.
 | `LIBRAW_ENABLE_JASPER` | no JPEG-2000 in DNG | Rare. |
 | `LIBRAW_ENABLE_X3FTOOLS` | Sigma `.x3f` unsupported | `.x3f` is in the host application's `RAW_EXTS`, so keep this **ON**. |
 | `LIBRAW_ENABLE_6BY9RPI` | Raspberry Pi camera `.raw` (JPEG with the sensor dump appended) unsupported | **ON** by default since November 2026: no dependency, and all five Raspberry Pi samples in the raw.pixls.us corpus need it. |
+| `LIBRAW_ENABLE_JXL` | `jxl_dng_load_raw()` throws `LIBRAW_EXCEPTION_UNSUPPORTED_FORMAT` | **DNG with JPEG XL compression (TIFF compression 52546, DNG 1.7)** — Samsung Expert RAW, recent Adobe DNG Converter output. **ON** by default; needs libjxl. The loader calls libjxl directly, not the Adobe DNG SDK. Limits: integer samples only, and a file that combines Row/ColumnInterleaveFactor with more than one tile is refused - no such file was available to establish how the two interact. `libraw_capabilities()` bit 20 tells a build with it from one without. |
 
 Two things that are **not** affected by `LIBRAW_ENABLE_JPEG`, and are worth
 knowing before someone "optimises" it away in the other direction:
@@ -312,15 +317,16 @@ knowing before someone "optimises" it away in the other direction:
   preview fast path works in a `NO_JPEG` build. Only `T.tcolors` is guessed
   rather than parsed.
 
-### How the release gets zlib and libjpeg-turbo
+### How the release gets zlib, libjpeg-turbo and libjxl
 
-`cmake/build-deps.cmake` builds both from pinned sources into one prefix, with
-the same single command on all three platforms:
+`cmake/build-deps.cmake` builds all three from pinned sources into one prefix, with
+the same single command on all three platforms (libjxl v0.11.1 with its
+highway, brotli and Little CMS submodules, decoder only):
 
 ```sh
 cmake -DPREFIX="$PWD/deps" -DJOBS=4 [-DOSX_ARCHS="arm64;x86_64"] -P cmake/build-deps.cmake
 cmake -S . -B build -DCMAKE_PREFIX_PATH="$PWD/deps" \
-      -DLIBRAW_ENABLE_ZLIB=ON -DLIBRAW_ENABLE_JPEG=ON
+      -DLIBRAW_ENABLE_ZLIB=ON -DLIBRAW_ENABLE_JPEG=ON -DLIBRAW_ENABLE_JXL=ON
 ```
 
 Not vcpkg / Homebrew / apt, for three reasons found by trying them:
