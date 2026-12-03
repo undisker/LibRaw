@@ -47,8 +47,7 @@ For a definitive answer, the legal contact is the better addressee.
 > Dear GoPro team,
 >
 > I maintain an open-source fork of LibRaw, the raw image decoding library
-> (https://github.com/undisker/LibRaw, LGPL-2.1 / CDDL-1.0). The fork reads
-> GoPro GPR files in two ways:
+> (LGPL-2.1 / CDDL-1.0). The fork reads GoPro GPR files in two ways:
 >
 > 1. by compiling the VC-5 decoder of your GPR SDK (`source/lib/vc5_decoder`,
 >    `vc5_common`, `common`, commit 446c736) into the library, with a small
@@ -72,5 +71,4 @@ For a definitive answer, the legal contact is the better addressee.
 > right default. Thank you for publishing the SDK.
 >
 > Kind regards,
-> [name]
-> [contact]
+> undisker
